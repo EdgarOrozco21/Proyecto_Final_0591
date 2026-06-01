@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "518165658175",
+    "project_id": "bdcrudfinanzas",
+    "storage_bucket": "bdcrudfinanzas.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:518165658175:android:c7068eee4120b6f22f568a",
+        "android_client_info": {
+          "package_name": "com.example.crudfinanzas"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB6UZD8k3IL4IZARKSSxWlYxLEQTijA7fI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

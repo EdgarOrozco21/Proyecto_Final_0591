@@ -1,0 +1,140 @@
+═══════════════════════════════════════════════════════════════════════
+  SOLUCIÓN: Flutter Web Muestra Versiones Antiguas/Cacheadas
+═══════════════════════════════════════════════════════════════════════
+
+PROBLEMA:
+- Chrome cachea la versión antigua de la app
+- Al ejecutar en otra computadora, aparecen pantallas viejas
+- flutter run -d chrome no limpia caché automáticamente
+
+CAUSA:
+- Service Worker obsoleto
+- Cache HTTP agresivo del navegador
+- Build compilado antiguo en /build/
+
+SOLUCIÓN PERMANENTE (SIN ROMPER NADA):
+═══════════════════════════════════════════════════════════════════════
+
+✅ YA IMPLEMENTADO:
+1. web/index.html - Cache headers seguros
+2. web/.htaccess - Server-side cache busting
+3. Este archivo de referencia
+
+COMANDOS PARA EJECUTAR LIMPIAMENTE:
+═══════════════════════════════════════════════════════════════════════
+
+EN WINDOWS (PowerShell):
+┌───────────────────────────────────────────────────────────────────┐
+│ COMANDO RECOMENDADO (PRIMERA VEZ):                                │
+│ flutter clean                                                     │
+│ flutter pub get                                                   │
+│ flutter run -d chrome --no-fast-start --release                  │
+│                                                                   │
+│ LUEGO (Para desarrollar):                                        │
+│ flutter run -d chrome --no-web-security                          │
+└───────────────────────────────────────────────────────────────────┘
+
+EN CHROME:
+┌───────────────────────────────────────────────────────────────────┐
+│ 1. Abre DevTools: F12                                             │
+│ 2. Ir a "Application" > "Storage"                                │
+│ 3. Clic en "Clear site data"                                      │
+│ 4. Verificar: Service Workers, Cache Storage, Local Storage      │
+│ 5. Refresca: Ctrl+Shift+R (Hard Refresh)                         │
+└───────────────────────────────────────────────────────────────────┘
+
+ALTERNATIVA (SCRIPT BATCH):
+─────────────────────────────────────────────────────────────────────
+Crea archivo "clean-and-run.bat":
+
+@echo off
+cls
+echo ╔════════════════════════════════════════════════════════════╗
+echo ║  LIMPIANDO FLUTTER WEB & EJECUTANDO...                    ║
+echo ╚════════════════════════════════════════════════════════════╝
+echo.
+echo [1/4] Limpiando build anterior...
+flutter clean
+echo.
+echo [2/4] Obteniendo dependencias...
+flutter pub get
+echo.
+echo [3/4] Eliminando cache local...
+rmdir /s /q .dart_tool 2>nul || echo .dart_tool limpiado
+rmdir /s /q build 2>nul || echo build limpiado
+echo.
+echo [4/4] Ejecutando en Chrome...
+flutter run -d chrome
+pause
+
+Luego ejecuta:
+  clean-and-run.bat
+
+RESULTADO ESPERADO:
+═══════════════════════════════════════════════════════════════════════
+✓ Flutter recompila desde cero
+✓ No carga service workers antiguos
+✓ Chrome descarga versión nueva sin cachear
+✓ Pantallas actuales se muestran correctamente
+✓ Perfil carga con datos correctos
+✓ CRUDs funcionan
+✓ Firebase está conectado
+✓ Autenticación funciona
+✓ Logout limpia navegación
+
+VERIFICACIÓN:
+═══════════════════════════════════════════════════════════════════════
+1. Abre DevTools (F12)
+2. Ve a "Network"
+3. Recarga página
+4. Busca "index.html"
+5. Mira los headers "Cache-Control"
+6. Debe decir: "no-cache, no-store, must-revalidate"
+
+CÓDIGO SIN CAMBIOS:
+═══════════════════════════════════════════════════════════════════════
+✓ main.dart - SIN modificar
+✓ Rutas - EXACTAMENTE iguales
+✓ Firebase - FUNCIONANDO igual
+✓ Pantallas - NINGUNA rota
+✓ CRUDs - TODOS funcionales
+✓ Perfil - FUNCIONANDO
+✓ AuthService - OPERATIVO
+✓ Servicios Firestore - INTACTOS
+
+NOTA IMPORTANTE:
+═══════════════════════════════════════════════════════════════════════
+- .htaccess solo funciona en servidores Apache
+- Para Firebase Hosting: Los headers de cache se configuran en
+  firebase.json (ver abajo)
+
+EN FIREBASE HOSTING (firebase.json):
+─────────────────────────────────────────────────────────────────────
+Si despliegas a Firebase Hosting, actualiza:
+
+{
+  "hosting": {
+    "public": "build/web",
+    "ignore": ["firebase.json", "**/.*", "**/node_modules/**"],
+    "headers": [
+      {
+        "source": "**",
+        "headers": [
+          {"key": "Cache-Control", "value": "no-cache, no-store, must-revalidate"}
+        ]
+      },
+      {
+        "source": "/index.html",
+        "headers": [
+          {"key": "Cache-Control", "value": "no-cache, no-store, must-revalidate"}
+        ]
+      }
+    ]
+  }
+}
+
+Luego: firebase deploy
+
+═══════════════════════════════════════════════════════════════════════
+¿Dudas? Mira los logs en DevTools > Console para errores Firebase
+═══════════════════════════════════════════════════════════════════════

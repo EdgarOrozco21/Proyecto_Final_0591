@@ -1,0 +1,78 @@
+═══════════════════════════════════════════════════════════════════════
+  ÍNDICES FIRESTORE REQUERIDOS - SIN CAMBIOS DE CÓDIGO
+═══════════════════════════════════════════════════════════════════════
+
+DETECTADOS EN:
+- lib/services/gasto_service.dart - Línea 24
+- lib/services/ingreso_service.dart - Línea 24
+- lib/services/presupuesto_service.dart - Línea 24
+
+QUERY QUE REQUIEREN ÍNDICE:
+───────────────────────────────────────────────────────────────────────
+.where('id_usuario', isEqualTo: uid).orderBy('fecha', descending: true)
+
+ESTO NO ROMPE EL CÓDIGO, pero Firestore mostrará un warning:
+"This query requires an index to run properly"
+
+SOLUCIÓN AUTOMÁTICA (RECOMENDADA):
+═══════════════════════════════════════════════════════════════════════
+1. Ejecuta la app: flutter run -d chrome
+2. Intenta crear/ver gastos/ingresos
+3. Abre DevTools (F12) > Console
+4. Si hay error de índice, verás un link clickeable a:
+   https://console.firebase.google.com/...
+
+5. Haz clic en el link (solo 1 clic)
+6. Firebase crea el índice automáticamente (2-5 minutos)
+7. Recarga la página y ya funciona
+
+SOLUCIÓN MANUAL (FIREBASE CONSOLE):
+═══════════════════════════════════════════════════════════════════════
+1. Ve a: https://console.firebase.google.com
+2. Proyecto: bdcrudfinanzas
+3. Firestore Database > Índices
+4. Crea 3 índices:
+
+ÍNDICE 1 - Gastos:
+┌─────────────────────────────────────────────────────────────┐
+│ Colección: gastos                                           │
+│ Campo 1: id_usuario (Ascending)                             │
+│ Campo 2: fecha (Descending)                                │
+│ Estado: Active                                              │
+└─────────────────────────────────────────────────────────────┘
+
+ÍNDICE 2 - Ingresos:
+┌─────────────────────────────────────────────────────────────┐
+│ Colección: ingresos                                         │
+│ Campo 1: id_usuario (Ascending)                             │
+│ Campo 2: fecha (Descending)                                │
+│ Estado: Active                                              │
+└─────────────────────────────────────────────────────────────┘
+
+ÍNDICE 3 - Presupuestos:
+┌─────────────────────────────────────────────────────────────┐
+│ Colección: presupuestos                                     │
+│ Campo 1: id_usuario (Ascending)                             │
+│ Campo 2: fecha (Descending)                                │
+│ Estado: Active                                              │
+└─────────────────────────────────────────────────────────────┘
+
+SIN NECESIDAD DE CAMBIAR CÓDIGO:
+✓ Los servicios siguen exactamente igual
+✓ Las queries funcionan tal como están
+✓ Solo se optimizan con los índices
+✓ Los CRUDs siguen sin modificarse
+
+ESTADO ACTUAL:
+───────────────────────────────────────────────────────────────────────
+⚠️  Sin índices: Queries funcionan pero Firestore las marca como "slow"
+✓ Con índices: Consultas rápidas y optimizadas
+
+RECOMENDACIÓN:
+═══════════════════════════════════════════════════════════════════════
+Después de crear los índices:
+- No necesitas recompile la app
+- No necesitas cambiar código
+- Solo Firestore optimiza internamente
+- Todo sigue funcionando exactamente igual
+═══════════════════════════════════════════════════════════════════════

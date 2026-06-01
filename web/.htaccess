@@ -1,0 +1,25 @@
+# ============================================
+# PREVENIR CACHING DE VERSIONES ANTIGUAS
+# ============================================
+# SIN ROMPER nada - Solo cache busting
+
+<FilesMatch "\.js$">
+    Header set Cache-Control "public, must-revalidate, max-age=3600"
+    Header set ETag "W/\"${UNIQUE_BUILD_ID}\""
+</FilesMatch>
+
+<FilesMatch "\.(html|json)$">
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+    Header set Pragma "no-cache"
+    Header set Expires "0"
+</FilesMatch>
+
+<FilesMatch "\.(css|svg|png|jpg|jpeg|gif|ico)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+
+# Permitir gzip compression
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE application/javascript
+    AddOutputFilterByType DEFLATE application/json
+</IfModule>
